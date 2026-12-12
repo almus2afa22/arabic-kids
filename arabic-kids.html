@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرحباً بالحروف - تعلم النطق للأطفال</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap');
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #2C3E50;
+            --bg: #F7F9FC;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button.mode-btn {
+            background-color: white;
+            border: 3px solid var(--secondary);
+            color: var(--dark);
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 var(--secondary);
+        }
+
+        button.mode-btn.active, button.mode-btn:hover {
+            background-color: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .stage {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 4px solid var(--accent);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .emoji-display {
+            font-size: 7rem;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-block;
+        }
+
+        .emoji-display:hover {
+            transform: scale(1.15);
+        }
+
+        .letter-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0;
+            line-height: 1;
+        }
+
+        .word-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 10px 0 20px 0;
+        }
+
+        .speak-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #D9534F;
+            transition: all 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .speak-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #D9534F;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .letter-card {
+            background: white;
+            border-radius: 18px;
+            padding: 15px 5px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+            cursor: pointer;
+            box-shadow: 0 4px 0 #E0E6ED;
+            border: 2px solid #E0E6ED;
+            transition: all 0.2s;
+        }
+
+        .letter-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .letter-card.selected {
+            background-color: var(--accent);
+            border-color: #F39C12;
+            transform: scale(1.05);
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .quiz-option {
+            background: #F0F4F8;
+            border: 3px solid #D9E2EC;
+            border-radius: 20px;
+            padding: 15px;
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #E6FFFA;
+            border-color: var(--secondary);
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-top: 15px;
+            min-height: 35px;
+        }
+
+        .score-board {
+            background: var(--accent);
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌟 هيا نتعلم النطق 🌟</h1>
+    </header>
+
+    <div class="controls">
+        <button class="mode-btn active" id="btn-learn" onclick="setMode('learn')">📖 تعلم الحروف والكلمات</button>
+        <button class="mode-btn" id="btn-quiz" onclick="setMode('quiz')">🎮 لعبة الاختبار</button>
+    </div>
+
+    <div id="learn-section" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="stage">
+            <div class="letter-display" id="current-letter">أ</div>
+            <div class="emoji-display" id="current-emoji" onclick="speakCurrent()">🦁</div>
+            <div class="word-display" id="current-word">أَسَد</div>
+            <button class="speak-btn" onclick="speakCurrent()">
+                <span>🔊</span> اسمع النطق
+            </button>
+        </div>
+
+        <div class="grid-container" id="letters-grid"></div>
+    </div>
+
+    <div id="quiz-section" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="score-board">النقاط: <span id="score">0</span> ⭐</div>
+        <div class="stage">
+            <h2 style="margin-top: 0; color: var(--secondary);">أين الصورة الصحيحة؟</h2>
+            <button class="speak-btn" onclick="speakQuizTarget()" style="margin-bottom: 15px;">
+                <span>🔊</span> أعد سماع الكلمة
+            </button>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="feedback" id="quiz-feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        const alphabetData = [
+            { letter: 'أ', word: 'أَسَد', speakText: 'ألف... أسد', emoji: '🦁' },
+            { letter: 'ب', word: 'بَطَّة', speakText: 'باء... بطة', emoji: '🦆' },
+            { letter: 'ت', word: 'تُفَّاحَة', speakText: 'تاء... تفاحة', emoji: '🍎' },
+            { letter: 'ث', word: 'ثَعْلَب', speakText: 'ثاء... ثعلب', emoji: '🦊' },
+            { letter: 'ج', word: 'جَمَل', speakText: 'جيم... جمل', emoji: '🐪' },
+            { letter: 'ح', word: 'حِصَان', speakText: 'حاء... حصان', emoji: '🐴' },
+            { letter: 'خ', word: 'خَرُوف', speakText: 'خاء... خروف', emoji: '🐑' },
+            { letter: 'د', word: 'دُب', speakText: 'دال... دب', emoji: '🐻' },
+            { letter: 'ذ', word: 'ذُرَة', speakText: 'ذال... ذرة', emoji: '🌽' },
+            { letter: 'ر', word: 'رُمَّان', speakText: 'راء... رمان', emoji: '🌺' },
+            { letter: 'ز', word: 'زَرَافَة', speakText: 'زاي... زرافة', emoji: '🦒' },
+            { letter: 'س', word: 'سَمَكَة', speakText: 'سين... سمكة', emoji: '🐟' },
+            { letter: 'ش', word: 'شَمْس', speakText: 'شين... شمس', emoji: '☀️' },
+            { letter: 'ص', word: 'صَقْر', speakText: 'صاد... صقر', emoji: '🦅' },
+            { letter: 'ض', word: 'ضِفْدَع', speakText: 'ضاد... ضفدع', emoji: '🐸' },
+            { letter: 'ط', word: 'طَائِرَة', speakText: 'طاء... طائرة', emoji: '✈️' },
+            { letter: 'ظ', word: 'ظَرْف', speakText: 'ظاء... ظرف', emoji: '✉️' },
+            { letter: 'ع', word: 'عُصْفُور', speakText: 'عين... عصفور', emoji: '🐦' },
+            { letter: 'غ', word: 'غَزَال', speakText: 'غين... غزال', emoji: '🦌' },
+            { letter: 'ف', word: 'فِيل', speakText: 'فاء... فيل', emoji: '🐘' },
+            { letter: 'ق', word: 'قِرْد', speakText: 'قاف... قرد', emoji: '🐒' },
+            { letter: 'ك', word: 'كَلْب', speakText: 'كاف... كلب', emoji: '🐶' },
+            { letter: 'ل', word: 'لَيْمُون', speakText: 'لام... ليمون', emoji: '🍋' },
+            { letter: 'م', word: 'مَوْز', speakText: 'ميم... موز', emoji: '🍌' },
+            { letter: 'ن', word: 'نَحْلَة', speakText: 'نون... نحلة', emoji: '🐝' },
+            { letter: 'هـ', word: 'هِلَال', speakText: 'هاء... هلال', emoji: '🌙' },
+            { letter: 'و', word: 'وَرْدَة', speakText: 'واو... وردة', emoji: '🌹' },
+            { letter: 'ي', word: 'يَد', speakText: 'ياء... يد', emoji: '✋' }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let quizTarget = null;
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            utterance.rate = 0.85;
+            utterance.pitch = 1.1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function initGrid() {
+            const grid = document.getElementById('letters-grid');
+            grid.innerHTML = '';
+            alphabetData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'letter-card' + (index === 0 ? ' selected' : '');
+                card.innerText = item.letter;
+                card.onclick = () => selectLetter(index);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectLetter(index) {
+            currentIndex = index;
+            const item = alphabetData[index];
+            
+            document.getElementById('current-letter').innerText = item.letter;
+            document.getElementById('current-emoji').innerText = item.emoji;
+            document.getElementById('current-word').innerText = item.word;
+
+            document.querySelectorAll('.letter-card').forEach((card, idx) => {
+                card.classList.toggle('selected', idx === index);
+            });
+
+            speakCurrent();
+        }
+
+        function speakCurrent() {
+            const item = alphabetData[currentIndex];
+            speak(item.speakText);
+            
+            const emojiEl = document.getElementById('current-emoji');
+            emojiEl.style.transform = 'scale(1.25)';
+            setTimeout(() => emojiEl.style.transform = 'scale(1)', 300);
+        }
+
+        function setMode(mode) {
+            document.getElementById('btn-learn').classList.toggle('active', mode === 'learn');
+            document.getElementById('btn-quiz').classList.toggle('active', mode === 'quiz');
+
+            if (mode === 'learn') {
+                document.getElementById('learn-section').classList.remove('hidden');
+                document.getElementById('quiz-section').classList.add('hidden');
+            } else {
+                document.getElementById('learn-section').classList.add('hidden');
+                document.getElementById('quiz-section').classList.remove('hidden');
+                nextQuizQuestion();
+            }
+        }
+
+        function nextQuizQuestion() {
+            document.getElementById('quiz-feedback').innerText = '';
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            const shuffled = [...alphabetData].sort(() => 0.5 - Math.random());
+            const options = shuffled.slice(0, 4);
+            quizTarget = options[Math.floor(Math.random() * options.length)];
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerText = opt.emoji;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            setTimeout(() => speakQuizTarget(), 400);
+        }
+
+        function speakQuizTarget() {
+            if (quizTarget) {
+                speak('أين... ' + quizTarget.word);
+            }
+        }
+
+        function checkAnswer(selected, btnElement) {
+            const feedback = document.getElementById('quiz-feedback');
+            if (selected.letter === quizTarget.letter) {
+                score += 10;
+                document.getElementById('score').innerText = score;
+                feedback.style.color = '#2ECC71';
+                feedback.innerText = '🎉 أحسنت! إجابة صحيحة 🎉';
+                btnElement.style.backgroundColor = '#D4EDDA';
+                btnElement.style.borderColor = '#28A745';
+                speak('أحسنت! ' + quizTarget.word);
+                setTimeout(nextQuizQuestion, 2000);
+            } else {
+                feedback.style.color = '#E74C3C';
+                feedback.innerText = 'حاول مرة أخرى! 💪';
+                btnElement.style.backgroundColor = '#F8D7DA';
+                btnElement.style.borderColor = '#DC3545';
+                speak('حاول مرة أخرى');
+            }
+        }
+
+        initGrid();
+    </script>
+</body>
+</html>
